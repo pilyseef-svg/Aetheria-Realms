@@ -7,7 +7,8 @@ An original single-player voxel-style 3D adventure built with Godot 4.
 - Stylized Greenlands terrain, forest, rocks, paths, village houses, and mine entrance
 - Basic sky, sunlight, and block-based environment
 - Resource nodes for Wood, Stone, Copper, Iron, and Celesta
-- Resource gathering through the on-screen GATHER button or E key
+- One contextual action button for gathering, farming, combat, and interactions
+- Starter farm plots with seed planting, crop growth, and harvesting
 - Inventory data stored locally
 - Health, stamina, hunger, and thirst data with periodic local autosave
 
