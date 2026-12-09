@@ -14,18 +14,16 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.3
-    env:
-      # This repository uses GitHub's SHA-256 object format.
-      # Make checkout initialize the local repository with the matching format.
-      GIT_CONFIG_COUNT: "1"
-      GIT_CONFIG_KEY_0: init.defaultObjectFormat
-      GIT_CONFIG_VALUE_0: sha256
     steps:
-      - name: Checkout project
-        uses: actions/checkout@v4
-        with:
-          lfs: true
-          ref: main
+      - name: Checkout project (SHA-256 repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_REF_NAME"
+          git checkout -B "$GITHUB_REF_NAME" FETCH_HEAD
 
       - name: Prepare Godot export templates
         run: |
