@@ -45,3 +45,7 @@ func load_game() -> void:
 	hunger = float(data.get_value("survival", "hunger", 100.0))
 	thirst = float(data.get_value("survival", "thirst", 100.0))
 	inventory = data.get_value("inventory", "items", inventory)
+	if not inventory.has("Seeds"):
+		inventory["Seeds"] = 5
+	if not inventory.has("Wheat"):
+		inventory["Wheat"] = 0
