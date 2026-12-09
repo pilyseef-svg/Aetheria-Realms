@@ -2,6 +2,9 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 var rng := RandomNumberGenerator.new()
+var inventory_panel: PanelContainer
+var inventory_grid: GridContainer
+var hotbar_counts: Array[Label] = []
 
 func _ready() -> void:
 	rng.seed = 481516
@@ -247,6 +250,87 @@ func _create_hud(player: CharacterBody3D) -> void:
 	move_ring.add_theme_stylebox_override("panel", ring_style)
 	layer.add_child(move_ring)
 
+	var hotbar := HBoxContainer.new()
+	hotbar.anchor_left = 0.5
+	hotbar.anchor_right = 0.5
+	hotbar.anchor_top = 1.0
+	hotbar.anchor_bottom = 1.0
+	hotbar.offset_left = -180
+	hotbar.offset_right = 180
+	hotbar.offset_top = -76
+	hotbar.offset_bottom = -16
+	hotbar.alignment = BoxContainer.ALIGNMENT_CENTER
+	hotbar.add_theme_constant_override("separation", 5)
+	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(hotbar)
+	var items := ["Wood", "Stone", "Copper", "Iron", "Seeds"]
+	var symbols := ["▥", "◆", "⬟", "⬢", "✿"]
+	for i in range(items.size()):
+		var slot := PanelContainer.new()
+		slot.custom_minimum_size = Vector2(62, 58)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.055, 0.075, 0.095, 0.88)
+		style.border_color = Color(0.65, 0.78, 0.86, 0.8)
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(7)
+		slot.add_theme_stylebox_override("panel", style)
+		hotbar.add_child(slot)
+		var stack := VBoxContainer.new()
+		stack.alignment = BoxContainer.ALIGNMENT_CENTER
+		slot.add_child(stack)
+		var icon_label := Label.new()
+		icon_label.text = symbols[i]
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.add_theme_font_size_override("font_size", 22)
+		stack.add_child(icon_label)
+		var count := Label.new()
+		count.text = str(int(GameState.inventory.get(items[i], 0)))
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stack.add_child(count)
+		hotbar_counts.append(count)
+
+	var bag_button := Button.new()
+	bag_button.text = "▣"
+	bag_button.add_theme_font_size_override("font_size", 28)
+	bag_button.custom_minimum_size = Vector2(64, 64)
+	bag_button.anchor_left = 1.0
+	bag_button.anchor_right = 1.0
+	bag_button.anchor_top = 1.0
+	bag_button.anchor_bottom = 1.0
+	bag_button.offset_left = -88
+	bag_button.offset_right = -18
+	bag_button.offset_top = -198
+	bag_button.offset_bottom = -128
+	bag_button.focus_mode = Control.FOCUS_NONE
+	layer.add_child(bag_button)
+
+	inventory_panel = PanelContainer.new()
+	inventory_panel.visible = false
+	inventory_panel.anchor_left = 0.5
+	inventory_panel.anchor_right = 0.5
+	inventory_panel.anchor_top = 0.5
+	inventory_panel.anchor_bottom = 0.5
+	inventory_panel.offset_left = -165
+	inventory_panel.offset_right = 165
+	inventory_panel.offset_top = -145
+	inventory_panel.offset_bottom = 145
+	layer.add_child(inventory_panel)
+	var inventory_stack := VBoxContainer.new()
+	inventory_panel.add_child(inventory_stack)
+	var inventory_title := Label.new()
+	inventory_title.text = "▣"
+	inventory_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inventory_title.add_theme_font_size_override("font_size", 28)
+	inventory_stack.add_child(inventory_title)
+	inventory_grid = GridContainer.new()
+	inventory_grid.columns = 4
+	inventory_grid.add_theme_constant_override("h_separation", 8)
+	inventory_grid.add_theme_constant_override("v_separation", 8)
+	inventory_stack.add_child(inventory_grid)
+	bag_button.pressed.connect(_toggle_inventory)
+	GameState.inventory_changed.connect(_refresh_inventory)
+	_refresh_inventory()
+
 	var center_dot := Panel.new()
 	center_dot.custom_minimum_size = Vector2(28, 28)
 	center_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,6 +340,42 @@ func _create_hud(player: CharacterBody3D) -> void:
 	dot_style.set_corner_radius_all(14)
 	center_dot.add_theme_stylebox_override("panel", dot_style)
 	move_ring.add_child(center_dot)
+
+
+func _toggle_inventory() -> void:
+	inventory_panel.visible = not inventory_panel.visible
+	_refresh_inventory()
+
+func _refresh_inventory() -> void:
+	if not is_instance_valid(inventory_grid):
+		return
+	for child in inventory_grid.get_children():
+		child.queue_free()
+	var symbols := {"Wood": "▥", "Stone": "◆", "Copper": "⬟", "Iron": "⬢", "Celesta": "✧", "Void": "◈", "Seeds": "✿", "Wheat": "♧"}
+	for item in ["Wood", "Stone", "Copper", "Iron", "Celesta", "Void", "Seeds", "Wheat"]:
+		var tile := PanelContainer.new()
+		tile.custom_minimum_size = Vector2(68, 62)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.10, 0.14, 0.17, 0.95)
+		style.border_color = Color(0.48, 0.62, 0.70, 0.75)
+		style.set_border_width_all(1)
+		tile.add_theme_stylebox_override("panel", style)
+		inventory_grid.add_child(tile)
+		var stack := VBoxContainer.new()
+		stack.alignment = BoxContainer.ALIGNMENT_CENTER
+		tile.add_child(stack)
+		var icon_label := Label.new()
+		icon_label.text = symbols[item]
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.add_theme_font_size_override("font_size", 23)
+		stack.add_child(icon_label)
+		var count := Label.new()
+		count.text = str(int(GameState.inventory.get(item, 0)))
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stack.add_child(count)
+	for i in range(hotbar_counts.size()):
+		var item_name := ["Wood", "Stone", "Copper", "Iron", "Seeds"][i]
+		hotbar_counts[i].text = str(int(GameState.inventory.get(item_name, 0)))
 
 func _add_status_bar(parent: VBoxContainer, symbol: String, tint: Color, amount: float) -> void:
 	var row := HBoxContainer.new()
