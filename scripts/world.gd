@@ -191,40 +191,75 @@ func _add_resource(resource_script: Script, item: String, title: String, size: V
 func _create_hud(player: CharacterBody3D) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(18, 18)
-	panel.custom_minimum_size = Vector2(280, 0)
-	layer.add_child(panel)
-	var stack := VBoxContainer.new()
-	panel.add_child(stack)
-	var title := Label.new()
-	title.text = "AETHERIA REALMS"
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color(0.78, 0.92, 1.0))
-	stack.add_child(title)
-	var subtitle := Label.new()
-	subtitle.text = "GREENLANDS  •  EXPLORATION"
-	subtitle.add_theme_font_size_override("font_size", 12)
-	stack.add_child(subtitle)
-	var status := Label.new()
-	status.text = "HP 100   STAMINA 100   HUNGER 100"
-	status.add_theme_font_size_override("font_size", 13)
-	stack.add_child(status)
-	var hint := Label.new()
-	hint.text = "Touch left side to move  •  Drag right side to look"
-	hint.position = Vector2(18, 0)
-	hint.add_theme_font_size_override("font_size", 13)
-	layer.add_child(hint)
+
+	var status_panel := PanelContainer.new()
+	status_panel.position = Vector2(18, 18)
+	status_panel.custom_minimum_size = Vector2(210, 0)
+	layer.add_child(status_panel)
+
+	var status_stack := VBoxContainer.new()
+	status_stack.add_theme_constant_override("separation", 7)
+	status_panel.add_child(status_stack)
+
+	_add_status_bar(status_stack, "♥", Color(0.88, 0.20, 0.25), 100.0)
+	_add_status_bar(status_stack, "⚡", Color(0.95, 0.78, 0.20), 100.0)
+	_add_status_bar(status_stack, "●", Color(0.78, 0.58, 0.30), 100.0)
+	_add_status_bar(status_stack, "◆", Color(0.20, 0.68, 0.95), 100.0)
+
 	var gather_button := Button.new()
-	gather_button.text = "GATHER"
-	gather_button.position = Vector2(0, 0)
+	gather_button.text = "⛏"
+	gather_button.tooltip_text = " "
+	gather_button.add_theme_font_size_override("font_size", 34)
+	gather_button.custom_minimum_size = Vector2(82, 82)
 	gather_button.anchor_left = 1.0
 	gather_button.anchor_right = 1.0
 	gather_button.anchor_top = 1.0
 	gather_button.anchor_bottom = 1.0
-	gather_button.offset_left = -150
+	gather_button.offset_left = -112
 	gather_button.offset_right = -24
-	gather_button.offset_top = -90
-	gather_button.offset_bottom = -28
+	gather_button.offset_top = -112
+	gather_button.offset_bottom = -24
 	gather_button.pressed.connect(player.interact)
 	layer.add_child(gather_button)
+
+	var move_ring := Panel.new()
+	move_ring.custom_minimum_size = Vector2(116, 116)
+	move_ring.position = Vector2(28, -144)
+	move_ring.anchor_top = 1.0
+	move_ring.anchor_bottom = 1.0
+	var ring_style := StyleBoxFlat.new()
+	ring_style.bg_color = Color(0.12, 0.18, 0.23, 0.28)
+	ring_style.border_color = Color(0.75, 0.86, 0.94, 0.65)
+	ring_style.set_border_width_all(3)
+	ring_style.set_corner_radius_all(58)
+	move_ring.add_theme_stylebox_override("panel", ring_style)
+	layer.add_child(move_ring)
+
+	var center_dot := Panel.new()
+	center_dot.custom_minimum_size = Vector2(28, 28)
+	center_dot.position = Vector2(44, 44)
+	var dot_style := StyleBoxFlat.new()
+	dot_style.bg_color = Color(0.78, 0.88, 0.96, 0.8)
+	dot_style.set_corner_radius_all(14)
+	center_dot.add_theme_stylebox_override("panel", dot_style)
+	move_ring.add_child(center_dot)
+
+func _add_status_bar(parent: VBoxContainer, symbol: String, tint: Color, amount: float) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+
+	var icon := Label.new()
+	icon.text = symbol
+	icon.add_theme_font_size_override("font_size", 20)
+	icon.add_theme_color_override("font_color", tint)
+	icon.custom_minimum_size.x = 26
+	row.add_child(icon)
+
+	var bar := ProgressBar.new()
+	bar.min_value = 0.0
+	bar.max_value = 100.0
+	bar.value = amount
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(150, 14)
+	row.add_child(bar)
