@@ -87,8 +87,17 @@ func interact() -> void:
 	if hit.is_empty():
 		return
 	var target: Object = hit.get("collider")
-	if target is Node and target.is_in_group("gatherable"):
+	if not target is Node:
+		return
+	if target.is_in_group("gatherable"):
 		target.gather()
+	elif target.is_in_group("enemy"):
+		if target.has_method("receive_hit"):
+			target.receive_hit(1)
+		elif target.has_method("take_damage"):
+			target.take_damage(1)
+	elif target.is_in_group("interactable") and target.has_method("interact"):
+		target.interact()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
