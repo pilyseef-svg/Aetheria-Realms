@@ -12,8 +12,9 @@ func _ready() -> void:
 	_create_rocks()
 	_create_village()
 	_create_mine()
-	_create_player()
-	_create_hud()
+	var player := _create_player()
+	_create_resources()
+	_create_hud(player)
 
 func _mat(color: Color, roughness: float = 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -152,13 +153,42 @@ func _create_mine() -> void:
 	_block(self, Vector3(0.25, 2.7, 0.25), Vector3(-13.3, 1.35, -5.4), timber)
 	_block(self, Vector3(0.55, 0.55, 0.55), Vector3(-18.8, 0.28, -3.5), ore)
 
-func _create_player() -> void:
+func _create_player() -> CharacterBody3D:
 	var player := CharacterBody3D.new()
 	player.set_script(PLAYER_SCRIPT)
 	player.position = Vector3(0, 2.0, 4.0)
 	add_child(player)
+	return player
 
-func _create_hud() -> void:
+func _create_resources() -> void:
+	var resource_script = preload("res://scripts/resource_node.gd")
+	var wood_mat := _mat(Color(0.40, 0.23, 0.11))
+	var stone_mat := _mat(Color(0.48, 0.51, 0.53))
+	var copper_mat := _mat(Color(0.72, 0.35, 0.16), 0.45)
+	var iron_mat := _mat(Color(0.54, 0.60, 0.66), 0.4)
+	var celesta_mat := _mat(Color(0.18, 0.82, 0.95), 0.25)
+	_add_resource(resource_script, "Wood", "Fallen Timber", Vector3(0.9, 0.7, 0.7), Vector3(4, 0.35, -2), wood_mat, 1)
+	_add_resource(resource_script, "Stone", "Stone Deposit", Vector3(0.9, 0.8, 0.9), Vector3(5, 0.4, -5), stone_mat, 2)
+	_add_resource(resource_script, "Copper", "Copper Ore", Vector3(0.8, 0.8, 0.8), Vector3(-18.8, 0.55, -3.5), copper_mat, 3)
+	_add_resource(resource_script, "Iron", "Iron Ore", Vector3(0.8, 0.8, 0.8), Vector3(-20.5, 0.55, -4.5), iron_mat, 4)
+	_add_resource(resource_script, "Celesta", "Celesta Crystal", Vector3(0.7, 1.1, 0.7), Vector3(-23, 0.55, -7), celesta_mat, 5)
+
+func _add_resource(resource_script: Script, item: String, title: String, size: Vector3, pos: Vector3, material: Material, hits: int) -> void:
+	var node := StaticBody3D.new()
+	node.set_script(resource_script)
+	node.item_name = item
+	node.display_name = title
+	node.hit_points = hits
+	node.position = pos
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = material
+	mesh.mesh = box
+	node.add_child(mesh)
+	add_child(node)
+
+func _create_hud(player: CharacterBody3D) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var panel := PanelContainer.new()
@@ -185,3 +215,16 @@ func _create_hud() -> void:
 	hint.position = Vector2(18, 0)
 	hint.add_theme_font_size_override("font_size", 13)
 	layer.add_child(hint)
+	var gather_button := Button.new()
+	gather_button.text = "GATHER"
+	gather_button.position = Vector2(0, 0)
+	gather_button.anchor_left = 1.0
+	gather_button.anchor_right = 1.0
+	gather_button.anchor_top = 1.0
+	gather_button.anchor_bottom = 1.0
+	gather_button.offset_left = -150
+	gather_button.offset_right = -24
+	gather_button.offset_top = -90
+	gather_button.offset_bottom = -28
+	gather_button.pressed.connect(player.interact)
+	layer.add_child(gather_button)
