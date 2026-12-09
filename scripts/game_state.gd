@@ -7,7 +7,7 @@ var health := 100.0
 var stamina := 100.0
 var hunger := 100.0
 var thirst := 100.0
-var inventory: Dictionary = {"Wood": 0, "Stone": 0, "Copper": 0, "Iron": 0, "Celesta": 0, "Void": 0}
+var inventory: Dictionary = {"Wood": 0, "Stone": 0, "Copper": 0, "Iron": 0, "Celesta": 0, "Void": 0, "Seeds": 5, "Wheat": 0}
 var autosave_elapsed := 0.0
 
 func _ready() -> void:
