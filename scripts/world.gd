@@ -207,8 +207,8 @@ func _create_hud(player: CharacterBody3D) -> void:
 	_add_status_bar(status_stack, "◆", Color(0.20, 0.68, 0.95), 100.0)
 
 	var gather_button := Button.new()
-	gather_button.text = "⛏"
-	gather_button.tooltip_text = " "
+	gather_button.text = "⚔"
+	"gather_button.tooltip_text = " "
 	gather_button.add_theme_font_size_override("font_size", 34)
 	gather_button.custom_minimum_size = Vector2(82, 82)
 	gather_button.anchor_left = 1.0
