@@ -204,6 +204,7 @@ func _create_hud(player: CharacterBody3D) -> void:
 	var status_panel := PanelContainer.new()
 	status_panel.position = Vector2(18, 18)
 	status_panel.custom_minimum_size = Vector2(210, 0)
+	status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(status_panel)
 
 	var status_stack := VBoxContainer.new()
@@ -218,6 +219,7 @@ func _create_hud(player: CharacterBody3D) -> void:
 	var gather_button := Button.new()
 	gather_button.text = "✋"
 	gather_button.tooltip_text = ""
+	gather_button.focus_mode = Control.FOCUS_NONE
 	gather_button.add_theme_font_size_override("font_size", 34)
 	gather_button.custom_minimum_size = Vector2(82, 82)
 	gather_button.anchor_left = 1.0
@@ -233,6 +235,7 @@ func _create_hud(player: CharacterBody3D) -> void:
 
 	var move_ring := Panel.new()
 	move_ring.custom_minimum_size = Vector2(116, 116)
+	move_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	move_ring.position = Vector2(28, -144)
 	move_ring.anchor_top = 1.0
 	move_ring.anchor_bottom = 1.0
@@ -246,6 +249,7 @@ func _create_hud(player: CharacterBody3D) -> void:
 
 	var center_dot := Panel.new()
 	center_dot.custom_minimum_size = Vector2(28, 28)
+	center_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center_dot.position = Vector2(44, 44)
 	var dot_style := StyleBoxFlat.new()
 	dot_style.bg_color = Color(0.78, 0.88, 0.96, 0.8)
