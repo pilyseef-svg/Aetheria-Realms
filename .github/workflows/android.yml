@@ -26,6 +26,11 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_REF_NAME"
           git checkout -B "$GITHUB_REF_NAME" FETCH_HEAD
 
+      - name: Install download utilities
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl unzip
+
       - name: Install Godot 4.3 export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates"
