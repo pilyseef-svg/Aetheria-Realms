@@ -3,7 +3,7 @@ extends CharacterBody3D
 const MOVE_SPEED := 5.0
 const JUMP_SPEED := 4.5
 const LOOK_SENSITIVITY := 0.004
-const TOUCH_MOVE_LIMIT := 90.0
+const TOUCH_MOVE_LIMIT := 78.0
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pivot: Node3D
@@ -14,7 +14,6 @@ var look_finger := -1
 var move_origin := Vector2.ZERO
 var move_vector := Vector2.ZERO
 var last_look_position := Vector2.ZERO
-
 
 func _ready() -> void:
 	var collider := CollisionShape3D.new()
@@ -29,9 +28,9 @@ func _ready() -> void:
 	add_child(camera_pivot)
 	camera = Camera3D.new()
 	camera.current = true
+	camera.fov = 78.0
 	camera_pivot.add_child(camera)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -45,15 +44,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		_handle_screen_drag(event)
 
-
 func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 	var screen_width := get_viewport().get_visible_rect().size.x
 	if event.pressed:
-		if event.position.x < screen_width * 0.5 and move_finger == -1:
+		if event.position.x < screen_width * 0.48 and move_finger == -1:
 			move_finger = event.index
 			move_origin = event.position
 			move_vector = Vector2.ZERO
-		elif event.position.x >= screen_width * 0.5 and look_finger == -1:
+		elif event.position.x >= screen_width * 0.48 and look_finger == -1:
 			look_finger = event.index
 			last_look_position = event.position
 	else:
@@ -62,7 +60,6 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 			move_vector = Vector2.ZERO
 		if event.index == look_finger:
 			look_finger = -1
-
 
 func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 	if event.index == move_finger:
@@ -73,12 +70,10 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 		_rotate_view(delta)
 		last_look_position = event.position
 
-
 func _rotate_view(delta: Vector2) -> void:
 	rotate_y(-delta.x * LOOK_SENSITIVITY)
 	pitch = clamp(pitch - delta.y * LOOK_SENSITIVITY, deg_to_rad(-85.0), deg_to_rad(85.0))
 	camera_pivot.rotation.x = pitch
-
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
