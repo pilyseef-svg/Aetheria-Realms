@@ -374,7 +374,7 @@ func _refresh_inventory() -> void:
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stack.add_child(count)
 	for i in range(hotbar_counts.size()):
-		var item_name := ["Wood", "Stone", "Copper", "Iron", "Seeds"][i]
+		var item_name: String = ["Wood", "Stone", "Copper", "Iron", "Seeds"][i]
 		hotbar_counts[i].text = str(int(GameState.inventory.get(item_name, 0)))
 
 func _add_status_bar(parent: VBoxContainer, symbol: String, tint: Color, amount: float) -> void:
