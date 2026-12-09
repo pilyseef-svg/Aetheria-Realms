@@ -89,7 +89,9 @@ func interact() -> void:
 	var target: Object = hit.get("collider")
 	if not target is Node:
 		return
-	if target.is_in_group("gatherable"):
+	if target.has_method("perform_action"):
+		target.perform_action(self)
+	elif target.is_in_group("gatherable"):
 		target.gather()
 	elif target.is_in_group("enemy"):
 		if target.has_method("receive_hit"):
