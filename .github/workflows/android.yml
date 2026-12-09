@@ -14,6 +14,12 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.3
+    env:
+      # This repository uses GitHub's SHA-256 object format.
+      # Make checkout initialize the local repository with the matching format.
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: init.defaultObjectFormat
+      GIT_CONFIG_VALUE_0: sha256
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
