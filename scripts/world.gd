@@ -47,6 +47,15 @@ func _create_ground() -> void:
 	ground.multimesh = multi
 	add_child(ground)
 
+	var floor_body := StaticBody3D.new()
+	var floor_collision := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(41.0, 1.0, 41.0)
+	floor_collision.shape = floor_shape
+	floor_collision.position = Vector3(0.0, -0.5, 0.0)
+	floor_body.add_child(floor_collision)
+	add_child(floor_body)
+
 
 func _create_trees() -> void:
 	var trunk_material := StandardMaterial3D.new()
