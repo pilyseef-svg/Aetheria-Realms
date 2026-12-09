@@ -14,6 +14,7 @@ func _ready() -> void:
 	_create_mine()
 	var player := _create_player()
 	_create_resources()
+	_create_farm_plots()
 	_create_hud(player)
 
 func _mat(color: Color, roughness: float = 1.0) -> StandardMaterial3D:
@@ -188,6 +189,14 @@ func _add_resource(resource_script: Script, item: String, title: String, size: V
 	node.add_child(mesh)
 	add_child(node)
 
+func _create_farm_plots() -> void:
+	var farm_script = preload("res://scripts/farm_plot.gd")
+	for i in range(3):
+		var plot := StaticBody3D.new()
+		plot.set_script(farm_script)
+		plot.position = Vector3(3.0 + float(i) * 2.0, 0.12, -12.0)
+		add_child(plot)
+
 func _create_hud(player: CharacterBody3D) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -207,8 +216,8 @@ func _create_hud(player: CharacterBody3D) -> void:
 	_add_status_bar(status_stack, "◆", Color(0.20, 0.68, 0.95), 100.0)
 
 	var gather_button := Button.new()
-	gather_button.text = "⚔"
-	"gather_button.tooltip_text = " "
+	gather_button.text = "✋"
+	gather_button.tooltip_text = ""
 	gather_button.add_theme_font_size_override("font_size", 34)
 	gather_button.custom_minimum_size = Vector2(82, 82)
 	gather_button.anchor_left = 1.0
