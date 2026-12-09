@@ -4,6 +4,7 @@ const MOVE_SPEED := 5.0
 const JUMP_SPEED := 4.5
 const LOOK_SENSITIVITY := 0.004
 const TOUCH_MOVE_LIMIT := 78.0
+const INTERACT_DISTANCE := 4.0
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pivot: Node3D
@@ -39,6 +40,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_E:
+		interact()
 	elif event is InputEventScreenTouch:
 		_handle_screen_touch(event)
 	elif event is InputEventScreenDrag:
@@ -74,6 +77,18 @@ func _rotate_view(delta: Vector2) -> void:
 	rotate_y(-delta.x * LOOK_SENSITIVITY)
 	pitch = clamp(pitch - delta.y * LOOK_SENSITIVITY, deg_to_rad(-85.0), deg_to_rad(85.0))
 	camera_pivot.rotation.x = pitch
+
+func interact() -> void:
+	var from := camera.global_position
+	var to := from + (-camera.global_transform.basis.z * INTERACT_DISTANCE)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var target: Object = hit.get("collider")
+	if target is Node and target.is_in_group("gatherable"):
+		target.gather()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
