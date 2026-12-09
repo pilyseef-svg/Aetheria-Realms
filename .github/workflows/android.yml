@@ -26,12 +26,21 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_REF_NAME"
           git checkout -B "$GITHUB_REF_NAME" FETCH_HEAD
 
+      - name: Install Godot 4.3 export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          curl -fL "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
       - name: Install and configure Android export requirements
         run: |
-          mkdir -p "$HOME/.config/godot" "$HOME/.android" "$HOME/.local/share/godot/export_templates"
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
           JAVA_BIN="$(readlink -f "$(command -v java)")"
           JAVA_HOME_PATH="$(dirname "$(dirname "$JAVA_BIN")")"
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -validity 10000 -noprompt
@@ -44,9 +53,6 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
-          fi
 
       - name: Import and validate project
         run: |
