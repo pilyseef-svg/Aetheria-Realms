@@ -1,28 +1,17 @@
 # Aetheria Realms
 
-An original single-player voxel-style 3D adventure built with Godot 4.
+An original single-player voxel-style 3D Android adventure built with Godot 4.3.
 
-## Implemented foundation
-- First-person controller with touch-look and touch-movement zones
-- Stylized Greenlands terrain, forest, rocks, paths, village houses, and mine entrance
-- Basic sky, sunlight, and block-based environment
-- Resource nodes for Wood, Stone, Copper, Iron, and Celesta
-- One contextual action button for gathering, farming, combat, and interactions
-- Starter farm plots with seed planting, crop growth, and harvesting
-- Inventory data stored locally
-- Health, stamina, hunger, and thirst data with periodic local autosave
+## Project direction
+- Android-first touch controls and first-person camera
+- Voxel-style Greenlands terrain, forest, village, rocks, paths, and mine entrance
+- One contextual action button: the same button handles gathering, farming, and world interactions according to the targeted object
+- Starter crops with planting, timed growth, and harvesting
+- Local inventory and survival-state foundation with autosave
+- Android debug APK export preset and automated GitHub Actions build
 
-## In development
-- Full inventory and hotbar interface
-- Profession progression and blacksmith crafting
-- Survival effects and consumables
-- More biomes, creatures, quests, and world regions
-- Android export and device performance testing
+## Current development status
+This is an early prototype. The Android build workflow has been added, but its first successful run and an on-device test are still pending. Do not treat the APK as ready until the workflow completes and the build is checked.
 
-## Open the project
-1. Install Godot 4.
-2. Download this repository.
-3. In Godot, choose **Import** and select the folder containing `project.godot`.
-4. Run the project.
-
-This remains an early playable-stage prototype and has not yet been validated on an Android device.
+## For contributors
+The project is configured for Godot 4.3 with the Compatibility renderer. The owner does not need to operate Godot manually; the intended workflow is to build and validate through repository automation, then provide an Android APK for device testing.
